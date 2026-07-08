@@ -547,7 +547,7 @@ const ZONES_CLOCK = [
   { city: "Ghent", country: "Belgium", tz: "Europe/Brussels", flag: "🇧🇪", workStart: 8, workEnd: 17 },
   { city: "Rio de Janeiro", country: "Brazil", tz: "America/Sao_Paulo", flag: "🇧🇷", workStart: 8, workEnd: 17 },
   { city: "Lahore", country: "Pakistan", tz: "Asia/Karachi", flag: "🇵🇰", workStart: 12, workEnd: 23 },
-  { city: "Baku", country: "Azerbaijan", tz: "Asia/Baku", flag: "🇦🇿", workStart: 13, workEnd: 21 },
+  { city: "Bangkok", country: "Thailand", tz: "Asia/Bangkok", flag: "🇹🇭", workStart: 14, workEnd: 22 },
 ];
 
 // Schedule in local time. workDays: array of {days, start, end} (24h)
@@ -595,9 +595,7 @@ const TEAM = [
     flag: "🇵🇰",
     location: "Lahore · PKT (GMT+5)",
     schedule: [
-      { days: ["Mon","Wed"], start: 13, end: 22, label: "1pm – 10pm" },
-      { days: ["Fri"], start: 9, end: 16, label: "9am – 4pm" },
-      { days: ["Tue","Thu"], start: 17, end: 25, label: "5pm – 1am (+1)" }
+      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 11, end: 20, label: "11am – 8pm" }
     ]
   },
   {
@@ -648,11 +646,11 @@ const TEAM = [
     name: "Firuza",
     initials: "FM",
     color: "#e11d48",
-    tz: "Asia/Baku",
-    flag: "🇦🇿",
-    location: "Baku · AZT (GMT+4)",
+    tz: "Asia/Bangkok",
+    flag: "🇹🇭",
+    location: "Bangkok · ICT (GMT+7)",
     schedule: [
-      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 13, end: 21, label: "1pm – 9pm" }
+      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 14, end: 22, label: "2pm – 10pm" }
     ]
   },
 ];
