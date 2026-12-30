@@ -174,6 +174,10 @@ const TEAM=[
   {name:"Ibrahim Hashad",    city:"Egypt",    cc:"EG", tz:"Africa/Cairo",       role:"Ops Analyst",
    blocks:[{days:MF,s:"12:00",e:"20:00"}],
    slack:"Often reachable on Slack in the evening and at night"},
+  {name:"Femi",               city:"France",   cc:"FR", tz:"Europe/Paris",       role:"Ops team",
+   scheduleTz:"Europe/Brussels",
+   blocks:[{days:MF,s:"09:00",e:"19:00"}],
+   note:"Hours may change due to his academic routine"},
   {name:"Giovanna Amorim",   city:"Rio de Janeiro", cc:"BR", tz:"America/Sao_Paulo", role:"Operations Lead",
    blocks:[{days:MF,s:"08:00",e:"17:00"}]}
 ];
@@ -198,7 +202,7 @@ const hm=(ms,tz)=>{const p=parts(ms,tz);return pad(p.h)+":"+pad(p.mi)};
 const toMin=s=>{const[a,b]=s.split(":");return +a*60+ +b};
 function abbr(ms,tz){
   const o=offMin(ms,tz);
-  const map={"Europe/Brussels":{60:"CET",120:"CEST"},"Africa/Cairo":{120:"EET",180:"EEST"},"Asia/Karachi":{300:"PKT"},"Asia/Kolkata":{330:"IST"},"Asia/Bangkok":{420:"ICT"},"America/Sao_Paulo":{"-180":"BRT"}};
+  const map={"Europe/Brussels":{60:"CET",120:"CEST"},"Europe/Paris":{60:"CET",120:"CEST"},"Africa/Cairo":{120:"EET",180:"EEST"},"Asia/Karachi":{300:"PKT"},"Asia/Kolkata":{330:"IST"},"Asia/Bangkok":{420:"ICT"},"America/Sao_Paulo":{"-180":"BRT"}};
   if(map[tz]&&map[tz][o])return map[tz][o];
   const sg=o<0?"-":"+",a=Math.abs(o);return "UTC"+sg+Math.floor(a/60)+(a%60?":"+pad(a%60):"");
 }
@@ -330,7 +334,7 @@ function renderTimeline(){
     }
     const ov=coreOverlapHours(P);
     const wk=ltxt.length?`<span class="lh">${ltxt.join(", ")} ${abbr(slotMs(24),P.tz)}</span>`:`<span class="lh">Not scheduled</span>`;
-    html+=`<div class="row"><div class="who"><b><span class="cc">${P.cc}</span> ${P.name}</b><small>${P.city} · ${wk}</small><small>${ov}h overlap with Ghent core${P.slack?`<br><span class="slackmark">Slack evenings/nights</span>`:""}</small></div><div class="track">${coreHTML}${bars}${nowHTML}</div></div>`;
+    html+=`<div class="row"><div class="who"><b><span class="cc">${P.cc}</span> ${P.name}</b><small>${P.city} · ${wk}</small><small>${ov}h overlap with Ghent core${P.slack?`<br><span class="slackmark">Slack evenings/nights</span>`:""}${P.note?`<br><span class="slackmark">${P.note}</span>`:""}</small></div><div class="track">${coreHTML}${bars}${nowHTML}</div></div>`;
   }
   // heat row
   let cells="";
