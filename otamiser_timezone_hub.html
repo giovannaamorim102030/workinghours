@@ -177,7 +177,7 @@ const TEAM=[
   {name:"Femi",               city:"France",   cc:"FR", tz:"Europe/Paris",       role:"Ops team",
    scheduleTz:"Europe/Brussels",
    blocks:[{days:MF,s:"09:00",e:"19:00"}],
-   note:"Hours may change due to his academic routine"},
+   note:"Available during these hours, not necessarily all of them every day. May change due to his academic routine"},
   {name:"Giovanna Amorim",   city:"Rio de Janeiro", cc:"BR", tz:"America/Sao_Paulo", role:"Operations Lead",
    blocks:[{days:MF,s:"08:00",e:"17:00"}]}
 ];
@@ -277,7 +277,7 @@ function renderLive(){
   const card=(P,ref)=>{
     const on=ref?null:isWorking(P,now);
     const tz=P.tz;
-    const st=ref?`<span class="dot on"></span>Reference zone`:on?`<span class="dot on"></span>Working now`:(P.slack?`<span class="dot slack"></span>Off hours · may reply on Slack`:`<span class="dot"></span>Offline`);
+    const st=ref?`<span class="dot on"></span>Reference zone`:on?`<span class="dot on"></span>Working now`:`<span class="dot"></span>Offline`;
     return `<div class="lc ${ref?"ref":""}"><div class="nm"><span class="cc">${P.cc}</span>${P.name}</div><div class="ct">${P.city} · ${abbr(now,tz)}</div><div class="tm">${hm(now,tz)}</div><div class="st">${st}</div></div>`;
   };
   html+=card(REF,true);
