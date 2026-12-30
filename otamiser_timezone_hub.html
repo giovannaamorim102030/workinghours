@@ -1,910 +1,368 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Otamiser · Team Timezone Hub</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otamiser · Ops Team Timezone Hub</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root{
+  --ink:#14213d; --ink2:#4a5675; --ink3:#8590a8;
+  --bg:#f5f6fa; --card:#ffffff; --line:#e3e6ef;
+  --teal:#0f9d8a; --teal-d:#0a6f62; --teal-l:#d6f1ec;
+  --amber:#f2a93b; --amber-l:#fdf1dc;
+  --navy:#14213d; --violet:#5b4fd6; --red:#d8505a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 40px}
+header.top{background:linear-gradient(120deg,#14213d 0%,#1f3a5f 60%,#0f6f68 130%);color:#fff;border-radius:16px;padding:22px 26px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+header.top h1{margin:0;font-size:22px;letter-spacing:-.2px;font-weight:700}
+header.top p{margin:4px 0 0;color:#c4cee6;font-size:13px}
+.ghent-clock{text-align:right}
+.ghent-clock .t{font-size:34px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}
+.ghent-clock .s{font-size:12px;color:#c4cee6;margin-top:4px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(255,255,255,.16);color:#fff}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:16px}
+section.card h2{margin:0 0 2px;font-size:16px}
+section.card .sub{color:var(--ink2);font-size:12.5px;margin:0 0 14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.controls label{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);font-weight:700;display:block;margin-bottom:4px}
+.controls input[type=date],.controls select{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{font:inherit;border:0;background:#fff;padding:6px 11px;cursor:pointer;color:var(--ink2);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--navy);color:#fff}
+.seg button:hover:not(.on){background:#eef0f7}
+.badge{font-size:12px;border-radius:8px;padding:5px 10px;background:var(--amber-l);color:#8a5a0b;font-weight:600}
+.badge.summer{background:#e1f4ff;color:#0d5f8a}
+.badge.winter{background:#e7e9fb;color:#3b3aa0}
 
-  :root {
-    --bg: #191919;
-    --surface: #202020;
-    --surface-2: #2a2a2a;
-    --text-primary: #e8e8e6;
-    --text-secondary: #9b9b97;
-    --text-tertiary: #5a5a58;
-    --border: rgba(255,255,255,0.07);
-    --border-strong: rgba(255,255,255,0.13);
-    --accent: #4a8fe8;
-    --accent-light: #1a2f50;
-    --work-bg: #dcfce7;
-    --work-text: #166534;
-    --work-subtext: #22c55e;
-    --off-bg: #fef2f2;
-    --off-text: #991b1b;
-    --selected-bg: #4a8fe8;
-    --tile-work: #1a3a26;
-    --tile-work-text: #6ee7a0;
-    --tile-off: #202020;
-    --tile-overlap: #3a2e08;
-    --tile-overlap-text: #fbbf24;
-    --radius: 10px;
-    --radius-lg: 14px;
-  }
+/* live strip */
+.live{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.lc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;position:relative}
+.lc .nm{font-weight:650;font-size:13px;display:flex;align-items:center;gap:6px}
+.lc .ct{font-size:11.5px;color:var(--ink3)}
+.lc .tm{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;margin-top:4px}
+.lc .st{font-size:11.5px;margin-top:2px;display:flex;align-items:center;gap:6px;color:var(--ink2)}
+.dot{width:8px;height:8px;border-radius:50%;background:#c7ccda;display:inline-block;flex:none}
+.dot.on{background:#1fb86b;box-shadow:0 0 0 3px rgba(31,184,107,.18)}
+.dot.slack{background:var(--amber)}
+.lc.ref{background:#f1f5ff;border-color:#c9d6ff}
+.cc{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;background:#eceff7;color:var(--ink2);letter-spacing:.4px}
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text-primary);
-    min-height: 100vh;
-    padding: 0;
-  }
+/* timeline */
+.tl{position:relative;--lw:230px}
+.hours{display:grid;grid-template-columns:var(--lw) 1fr;align-items:end}
+.hours .scale{position:relative;height:22px}
+.hours .scale span{position:absolute;transform:translateX(-50%);font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:var(--lw) 1fr;align-items:center;border-top:1px solid #eef0f6}
+.row .who{padding:7px 10px 7px 0;min-width:0}
+.row .who b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .who small{color:var(--ink3);font-size:11.5px;display:block}
+.row .who .lh{color:var(--ink2);font-variant-numeric:tabular-nums}
+.track{position:relative;height:44px;background-image:linear-gradient(to right,#eef0f6 1px,transparent 1px);background-size:calc(100% / var(--cols,24)) 100%}
+.core{position:absolute;top:0;bottom:0;background:var(--amber-l);opacity:.75;pointer-events:none}
+.bar{position:absolute;top:10px;height:24px;border-radius:7px;background:var(--teal);color:#fff;font-size:11px;display:flex;align-items:center;padding:0 7px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 2px rgba(15,157,138,.35)}
+.bar.dim{background:#9fb3c8;box-shadow:none}
+.nowline{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:3;pointer-events:none}
+.nowline.lbl::before{content:"now";position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--red)}
+.refrow .track{overflow:visible}
+.row.refrow .track{background-color:#f8faff}
+.row.refrow .bar{background:var(--violet);box-shadow:none}
+.slackmark{font-size:10.5px;color:#8a5a0b;background:var(--amber-l);border-radius:6px;padding:1px 6px;margin-top:2px;display:inline-block}
+.ovl{margin-top:4px}
+.heat{position:relative;height:42px;display:grid;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.heat div{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;color:#0a4d44;border-right:1px solid rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+.heat div.sel{outline:2px solid var(--navy);outline-offset:-2px;z-index:2}
+.heat div:hover{filter:brightness(.93)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:11.5px;color:var(--ink2)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.detail{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:#fafbfe}
+.detail h3{margin:0 0 8px;font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;display:inline-flex;gap:6px;align-items:center}
+.chip.in{background:var(--teal-l);border-color:#a8e0d6;color:#09574d}
+.chip.out{color:var(--ink3);background:#f3f4f8}
+.chip small{color:inherit;opacity:.75}
 
-  /* ── TOP HEADER ── */
-  .page-header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 18px 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
+/* windows */
+.stepper{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px}
+.stepper button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+.stepper b{min-width:60px;text-align:center}
+.win{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;padding:10px 0;border-top:1px solid #eef0f6;align-items:start}
+.win .big{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.win .meta{color:var(--ink2);font-size:12px}
+.empty{color:var(--ink3);padding:8px 0}
 
-  .page-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .page-logo-mark {
-    width: 28px;
-    height: 28px;
-    background: var(--text-primary);
-    border-radius: 6px;
-    display: grid;
-    place-items: center;
-  }
-
-  .page-logo-mark svg { width: 16px; height: 16px; }
-
-  .page-logo-name {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--text-primary);
-  }
-
-  .page-logo-sub {
-    font-size: 11px;
-    color: var(--text-tertiary);
-    font-weight: 400;
-    margin-left: 2px;
-  }
-
-  .page-date {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: var(--text-tertiary);
-    letter-spacing: 0.04em;
-  }
-
-  /* ── MAIN CONTENT ── */
-  .main {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 32px 24px 64px;
-  }
-
-  .section-label {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-tertiary);
-    margin-bottom: 12px;
-    padding-left: 2px;
-  }
-
-  /* ── CLOCK WIDGET ── */
-  .clock-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    margin-bottom: 40px;
-  }
-
-  .clock-card-header {
-    padding: 16px 20px 12px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .clock-card-title {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-secondary);
-  }
-
-  .clock-legend {
-    display: flex;
-    gap: 14px;
-  }
-
-  .clock-legend-item {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    color: var(--text-tertiary);
-  }
-
-  .legend-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    flex-shrink: 0;
-  }
-
-  .clock-body { padding: 12px 0 0; }
-
-  .tz-row {
-    display: grid;
-    grid-template-columns: 156px 1fr;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .tz-row:last-child { border-bottom: none; }
-
-  .tz-info {
-    padding: 10px 16px;
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 1px;
-  }
-
-  .tz-city {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-primary);
-  }
-
-  .tz-country {
-    font-size: 10px;
-    color: var(--text-tertiary);
-    margin-top: 1px;
-  }
-
-  .tz-time {
-    font-family: 'DM Mono', monospace;
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--text-primary);
-    margin-top: 5px;
-  }
-
-  .tz-offset {
-    font-size: 10px;
-    color: var(--text-tertiary);
-  }
-
-  .tz-tiles {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .tz-tiles::-webkit-scrollbar { display: none; }
-
-  .hour-tile {
-    min-width: 32px;
-    flex: 1;
-    text-align: center;
-    padding: 8px 1px;
-    cursor: pointer;
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.1s;
-    user-select: none;
-    background: var(--tile-off);
-  }
-
-  .hour-tile:last-child { border-right: none; }
-  .hour-tile.work { background: var(--tile-work); }
-  .hour-tile.overlap { background: var(--tile-overlap) !important; }
-  .hour-tile.overlap .h-num { color: var(--tile-overlap-text) !important; }
-  .hour-tile.overlap .h-ampm { color: #f59e0b !important; }
-  .hour-tile.selected { background: var(--selected-bg) !important; }
-  .hour-tile.selected .h-num,
-  .hour-tile.selected .h-ampm { color: #fff !important; }
-  .hour-tile:hover:not(.selected) { background: var(--surface-2); }
-
-  .h-num {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    line-height: 1;
-  }
-
-  .hour-tile.work .h-num { color: var(--tile-work-text); }
-
-  .h-ampm {
-    font-size: 8px;
-    color: var(--text-tertiary);
-    margin-top: 2px;
-    font-family: 'DM Mono', monospace;
-  }
-
-  .hour-tile.work .h-ampm { color: #6ee7a0; }
-
-  .selected-info {
-    font-size: 11px;
-    color: var(--text-tertiary);
-    padding: 8px 16px 12px;
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.02em;
-    min-height: 32px;
-    border-top: 1px solid var(--border);
-  }
-
-  /* ── TEAM SCHEDULE ── */
-  .team-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .member-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    transition: box-shadow 0.15s;
-  }
-
-  .member-card:hover {
-    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-  }
-
-  .member-header {
-    display: grid;
-    grid-template-columns: 156px 1fr;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .member-identity {
-    padding: 12px 16px;
-    border-right: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .member-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    font-size: 13px;
-    font-weight: 600;
-    flex-shrink: 0;
-    color: white;
-  }
-
-  .member-name {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-primary);
-    line-height: 1.2;
-  }
-
-  .member-tz {
-    font-size: 10px;
-    color: var(--text-tertiary);
-    margin-top: 2px;
-  }
-
-  .member-schedule-summary {
-    padding: 10px 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-  }
-
-  .schedule-day-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .day-tag {
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--text-tertiary);
-    min-width: 88px;
-    flex-shrink: 0;
-  }
-
-  .hours-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 20px;
-    font-weight: 500;
-  }
-
-  .hours-pill.avail {
-    background: var(--work-bg);
-    color: var(--work-text);
-  }
-
-  .hours-pill.off {
-    background: #f1f5f9;
-    color: var(--text-tertiary);
-  }
-
-  .hours-pill-local {
-    font-size: 9px;
-    color: var(--text-tertiary);
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 400;
-  }
-
-  /* overlap bar */
-  .overlap-bar {
-    height: 6px;
-    background: var(--surface-2);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .overlap-fill {
-    position: absolute;
-    top: 0;
-    height: 100%;
-    background: linear-gradient(90deg, #34d399, #2563eb);
-    opacity: 0.5;
-    border-radius: 0 3px 3px 0;
-  }
-
-  .divider {
-    height: 1px;
-    background: var(--border);
-    margin: 32px 0;
-  }
-
-  /* overlap section */
-  .overlap-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-
-  .overlap-header {
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .overlap-title {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-secondary);
-  }
-
-  .overlap-body {
-    padding: 16px 20px;
-  }
-
-  .overlap-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-
-  .overlap-row:last-child { margin-bottom: 0; }
-
-  .overlap-name {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-primary);
-    min-width: 100px;
-  }
-
-  .overlap-track {
-    flex: 1;
-    height: 28px;
-    background: var(--surface-2);
-    border-radius: 4px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .overlap-segment {
-    position: absolute;
-    top: 0;
-    height: 100%;
-    border-radius: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 9px;
-    font-family: 'DM Mono', monospace;
-    color: white;
-    font-weight: 500;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .overlap-ghent-label {
-    font-size: 9px;
-    color: var(--text-tertiary);
-    font-family: 'DM Mono', monospace;
-    display: flex;
-    gap: 0;
-  }
-
-  .hour-tick {
-    flex: 1;
-    text-align: center;
-    font-size: 8px;
-    color: var(--text-tertiary);
-    font-family: 'DM Mono', monospace;
-  }
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #eef0f6;vertical-align:top;font-variant-numeric:tabular-nums}
+td small{color:var(--ink3);display:block}
+.note{font-size:12px;color:var(--ink2);margin-top:12px}
+footer{margin-top:18px;text-align:center;color:var(--ink3);font-size:12px}
+@media (max-width:760px){
+  .tl{--lw:120px}
+  .row .who small{display:none}
+  header.top{padding:18px}
+  .ghent-clock{text-align:left}
+}
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<header class="page-header">
-  <div class="page-logo">
-    <div class="page-logo-mark">
-      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="8" cy="8" r="6" stroke="white" stroke-width="1.5"/>
-        <path d="M8 5v3l2 2" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div>
-      <span class="page-logo-name">Otamiser</span>
-      <span class="page-logo-sub">· Timezone Hub</span>
-    </div>
+<header class="top">
+  <div>
+    <h1>⏱️ Ops Team · Timezone Hub</h1>
+    <p>Ghent (Belgium) is the reference zone. See who is online, when we overlap, and each person's own local time.</p>
   </div>
-  <div class="page-date" id="header-date"></div>
+  <div class="ghent-clock">
+    <div class="t" id="gClock">--:--</div>
+    <div class="s"><span class="pill">GHENT</span> <span id="gDate"></span></div>
+  </div>
 </header>
 
-<main class="main">
+<section class="card">
+  <h2>Who is online right now</h2>
+  <p class="sub">Live local time and status for each teammate.</p>
+  <div class="live" id="live"></div>
+</section>
 
-  <!-- LIVE CLOCK -->
-  <div class="section-label">Live Clocks</div>
-  <div class="clock-card">
-    <div class="clock-card-header">
-      <span class="clock-card-title">Team time zones · Ghent anchors the grid</span>
-      <div class="clock-legend">
-        <div class="clock-legend-item">
-          <div class="legend-dot" style="background:#6ee7a0;"></div>
-          work hours (per zone)
-        </div>
-        <div class="clock-legend-item">
-          <div class="legend-dot" style="background:#fbbf24;"></div>
-          full overlap
-        </div>
-        <div class="clock-legend-item">
-          <div class="legend-dot" style="background:#4a8fe8;"></div>
-          selected
-        </div>
-      </div>
-    </div>
-    <div class="clock-body" id="clock-container"></div>
-    <div class="selected-info" id="selected-info">click an hour to compare across zones</div>
+<section class="card">
+  <h2>Timeline and overlap</h2>
+  <p class="sub" id="tlSub"></p>
+  <div class="tl" id="tl"></div>
+  <div class="legend">
+    <span><i style="background:var(--teal)"></i>Working hours</span>
+    <span><i style="background:var(--amber-l);border:1px solid #f0d9a8"></i>Ghent core hours (08:00–17:00)</span>
+    <span><i style="background:linear-gradient(90deg,#dff4f0,#0f9d8a)"></i>People online at the same time (number shown in each block)</span>
+    <span><i style="background:var(--red);width:3px"></i>Now</span>
   </div>
+  <div class="detail" id="detail"></div>
+</section>
 
-  <!-- TEAM SCHEDULE -->
-  <div class="section-label">Team Availability</div>
-  <div class="team-grid" id="team-grid"></div>
-
-  <div class="divider"></div>
-
-  <!-- OVERLAP TRACKER -->
-  <div class="section-label">Overlap with Ghent (8am–5pm CET)</div>
-  <div class="overlap-card">
-    <div class="overlap-header">
-      <span class="overlap-title">Daily overlap windows — Ghent time</span>
-    </div>
-    <div class="overlap-body">
-      <div style="display:flex; gap:12px; margin-bottom:6px; padding-left:112px;">
-        <div class="overlap-ghent-label" id="ghent-ticks"></div>
-      </div>
-      <div id="overlap-rows"></div>
-    </div>
-  </div>
-
-</main>
+<footer>Edit the <code>TEAM</code> block at the top of the script in this file to update names and hours.</footer>
+</div>
 
 <script>
-// ── DATA ──────────────────────────────────────────────────────────────────
-const ZONES_CLOCK = [
-  { city: "Ghent", country: "Belgium", tz: "Europe/Brussels", flag: "🇧🇪", workStart: 8, workEnd: 17 },
-  { city: "Rio de Janeiro", country: "Brazil", tz: "America/Sao_Paulo", flag: "🇧🇷", workStart: 8, workEnd: 17 },
-  { city: "Lahore", country: "Pakistan", tz: "Asia/Karachi", flag: "🇵🇰", workStart: 12, workEnd: 23 },
-  { city: "Bangkok", country: "Thailand", tz: "Asia/Bangkok", flag: "🇹🇭", workStart: 14, workEnd: 22 },
+/* =====================================================================
+   TEAM DATA — edit here.
+   tz          = the person's own time zone (shown as "local time")
+   scheduleTz  = the zone the working hours are defined in (defaults to tz).
+                 Nithya works Belgium hours, so her schedule is anchored to Brussels.
+   blocks      = working hours, 24h "HH:MM". days: 1=Mon … 5=Fri.
+                 An end time at or before the start means it finishes after midnight.
+   ===================================================================== */
+const MF=[1,2,3,4,5];
+const TEAM=[
+  {name:"Azan Azam",         city:"Lahore",   cc:"PK", tz:"Asia/Karachi",       role:"Junior Ops Analyst",
+   blocks:[{days:[1,2,5],s:"14:00",e:"22:00"},{days:[3,4],s:"17:00",e:"00:00"}]},
+  {name:"Basharat Ahmad",    city:"Lahore",   cc:"PK", tz:"Asia/Karachi",       role:"Junior Ops Analyst",
+   blocks:[{days:MF,s:"15:00",e:"23:00"}]},
+  {name:"Muhammad Omer",     city:"Lahore",   cc:"PK", tz:"Asia/Karachi",       role:"Junior Ops Analyst",
+   blocks:[{days:MF,s:"13:00",e:"21:00"}]},
+  {name:"Abdul Hannan",      city:"Lahore",   cc:"PK", tz:"Asia/Karachi",       role:"Ops Analyst",
+   blocks:[{days:MF,s:"17:00",e:"01:00"}],
+   note:"Occasionally shifts +1h (power cuts)"},
+  {name:"Nithya Vittal",     city:"India",    cc:"IN", tz:"Asia/Kolkata",       role:"Ops Analyst",
+   scheduleTz:"Europe/Brussels",
+   blocks:[{days:MF,s:"08:00",e:"16:00"}],
+   note:"Works Belgium hours (08:00–16:00 Ghent)"},
+  {name:"Firuza Mammadova",  city:"Bangkok",  cc:"TH", tz:"Asia/Bangkok",       role:"Junior Ops Analyst",
+   blocks:[{days:MF,s:"14:00",e:"22:00"}]},
+  {name:"Ibrahim Hashad",    city:"Egypt",    cc:"EG", tz:"Africa/Cairo",       role:"Ops Analyst",
+   blocks:[{days:MF,s:"12:00",e:"20:00"}],
+   slack:"Often reachable on Slack in the evening and at night"},
+  {name:"Giovanna Amorim",   city:"Rio de Janeiro", cc:"BR", tz:"America/Sao_Paulo", role:"Operations Lead",
+   blocks:[{days:MF,s:"08:00",e:"17:00"}]}
 ];
+const REF={name:"Ghent",city:"Belgium",cc:"BE",tz:"Europe/Brussels"};
+const CORE={s:8*60,e:17*60}; // Ghent core hours
 
-// Schedule in local time. workDays: array of {days, start, end} (24h)
-// days: array of day names or "all"
-const TEAM = [
-  {
-    name: "Giovanna",
-    initials: "GA",
-    color: "#7c3aed",
-    tz: "America/Sao_Paulo",
-    flag: "🇧🇷",
-    location: "Rio de Janeiro · BRT (GMT-3)",
-    schedule: [
-      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 8, end: 17, label: "8am – 5pm" }
-    ]
-  },
-  {
-    name: "Azan",
-    initials: "AA",
-    color: "#0891b2",
-    tz: "Asia/Karachi",
-    flag: "🇵🇰",
-    location: "Lahore · PKT (GMT+5)",
-    schedule: [
-      { days: ["Mon","Tue","Fri"], start: 14, end: 22, label: "2pm – 10pm" },
-      { days: ["Wed","Thu"], start: 17, end: 24, label: "5pm – 12am" }
-    ]
-  },
-  {
-    name: "Sarmad",
-    initials: "SM",
-    color: "#059669",
-    tz: "Asia/Karachi",
-    flag: "🇵🇰",
-    location: "Lahore · PKT (GMT+5)",
-    schedule: [
-      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 12, end: 20, label: "12pm – 8pm" }
-    ]
-  },
-  {
-    name: "Sheril",
-    initials: "SB",
-    color: "#db2777",
-    tz: "Asia/Karachi",
-    flag: "🇵🇰",
-    location: "Lahore · PKT (GMT+5)",
-    schedule: [
-      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 11, end: 20, label: "11am – 8pm" }
-    ]
-  },
-  {
-    name: "Ali",
-    initials: "AH",
-    color: "#d97706",
-    tz: "Asia/Karachi",
-    flag: "🇵🇰",
-    location: "Lahore · PKT (GMT+5)",
-    schedule: [
-      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 14, end: 22, label: "2pm – 10pm" }
-    ]
-  },
-  {
-    name: "Basharat",
-    initials: "BA",
-    color: "#65a30d",
-    tz: "Asia/Karachi",
-    flag: "🇵🇰",
-    location: "Lahore · PKT (GMT+5)",
-    schedule: [
-      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 15, end: 23, label: "3pm – 11pm" }
-    ]
-  },
-  {
-    name: "Fakhar",
-    initials: "FA",
-    color: "#6366f1",
-    tz: "Asia/Karachi",
-    flag: "🇵🇰",
-    location: "Lahore · PKT (GMT+5)",
-    schedule: [
-      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 9, end: 18, label: "9am – 6pm" }
-    ]
-  },
-  {
-    name: "Omer",
-    initials: "OM",
-    color: "#0d9488",
-    tz: "Asia/Karachi",
-    flag: "🇵🇰",
-    location: "Lahore · PKT (GMT+5)",
-    schedule: [
-      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 12, end: 20, label: "12pm – 8pm" }
-    ]
-  },
-  {
-    name: "Firuza",
-    initials: "FM",
-    color: "#e11d48",
-    tz: "Asia/Bangkok",
-    flag: "🇹🇭",
-    location: "Bangkok · ICT (GMT+7)",
-    schedule: [
-      { days: ["Mon","Tue","Wed","Thu","Fri"], start: 14, end: 22, label: "2pm – 10pm" }
-    ]
-  },
-];
-
-const DAYS_SHORT = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const HOME_TZ = "Europe/Brussels";
-
-// ── UTILS ────────────────────────────────────────────────────────────────
-function tzFmt(date, tz, opts) {
-  return new Intl.DateTimeFormat("en-US", { timeZone: tz, ...opts }).format(date);
+/* ---------- time helpers (Intl based, DST aware) ---------- */
+const WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+const DAYN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const _f={};
+function parts(ms,tz){
+  const f=_f[tz]||(_f[tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",weekday:"short"}));
+  const o={};for(const p of f.formatToParts(new Date(ms)))o[p.type]=p.value;
+  return {y:+o.year,m:+o.month,d:+o.day,h:+o.hour%24,mi:+o.minute,wd:WD[o.weekday]};
 }
-function tzHour(date, tz) {
-  return parseInt(new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", hour12: false }).format(date), 10) % 24;
+function offMin(ms,tz){const p=parts(ms,tz);return (Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Math.floor(ms/60000)*60000)/60000;}
+function zonedToUtc(y,m,d,h,mi,tz){
+  const g=Date.UTC(y,m-1,d,h,mi);let o=offMin(g,tz);let t=g-o*60000;const o2=offMin(t,tz);if(o2!==o)t=g-o2*60000;return t;
 }
-function getOffset(date, tz) {
-  const s = tzFmt(date, tz, { timeZoneName: "shortOffset" });
-  const m = s.match(/GMT([+-]\d+(?::\d+)?)/);
-  if (!m) return 0;
-  const parts = m[1].split(":");
-  return parseInt(parts[0], 10) + (parts[1] ? parseInt(parts[1], 10) / 60 * Math.sign(parseInt(parts[0], 10)) : 0);
+const pad=n=>String(n).padStart(2,"0");
+const hm=(ms,tz)=>{const p=parts(ms,tz);return pad(p.h)+":"+pad(p.mi)};
+const toMin=s=>{const[a,b]=s.split(":");return +a*60+ +b};
+function abbr(ms,tz){
+  const o=offMin(ms,tz);
+  const map={"Europe/Brussels":{60:"CET",120:"CEST"},"Africa/Cairo":{120:"EET",180:"EEST"},"Asia/Karachi":{300:"PKT"},"Asia/Kolkata":{330:"IST"},"Asia/Bangkok":{420:"ICT"},"America/Sao_Paulo":{"-180":"BRT"}};
+  if(map[tz]&&map[tz][o])return map[tz][o];
+  const sg=o<0?"-":"+",a=Math.abs(o);return "UTC"+sg+Math.floor(a/60)+(a%60?":"+pad(a%60):"");
 }
-function offsetLabel(date, tz) {
-  const diff = getOffset(date, tz) - getOffset(date, HOME_TZ);
-  if (diff === 0) return "home";
-  return (diff > 0 ? "+" : "") + diff + "h";
-}
+function utcLabel(ms,tz){const o=offMin(ms,tz),sg=o<0?"−":"+",a=Math.abs(o);return "UTC"+sg+Math.floor(a/60)+(a%60?":"+pad(a%60):"")}
 
-// ── CLOCK ────────────────────────────────────────────────────────────────
-let selectedOffset = null;
-
-function selectHour(i) {
-  selectedOffset = selectedOffset === i ? null : i;
-  document.querySelectorAll(".hour-tile").forEach(t => {
-    parseInt(t.dataset.offset) === selectedOffset
-      ? t.classList.add("selected")
-      : t.classList.remove("selected");
-  });
-  const infoEl = document.getElementById("selected-info");
-  if (selectedOffset === null) {
-    infoEl.textContent = "click an hour to compare across zones";
-    return;
+function isWorking(P,ms){
+  const p=parts(ms,P.scheduleTz||P.tz),m=p.h*60+p.mi;
+  for(const b of P.blocks){
+    const s=toMin(b.s),e=toMin(b.e);
+    if(e>s){ if(b.days.includes(p.wd)&&m>=s&&m<e)return true; }
+    else { if(b.days.includes(p.wd)&&m>=s)return true; if(b.days.includes((p.wd+6)%7)&&m<e)return true; }
   }
-  const now = new Date();
-  const homeOff = getOffset(now, HOME_TZ);
-  const parts = ZONES_CLOCK.map(z => {
-    const isHome = z.tz === HOME_TZ;
-    const diffH = Math.round(getOffset(now, z.tz) - homeOff);
-    const h = isHome ? selectedOffset : (selectedOffset + diffH + 24) % 24;
-    const ampm = h < 12 ? "am" : "pm";
-    const d = h === 0 ? 12 : h > 12 ? h - 12 : h;
-    return `${z.city}: ${d}${ampm}`;
-  });
-  infoEl.textContent = parts.join("  ·  ");
+  return false;
 }
 
-function renderClock() {
-  const now = new Date();
-  document.getElementById("header-date").textContent =
-    tzFmt(now, HOME_TZ, { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
+/* ---------- state ---------- */
+const qs=new URLSearchParams(location.search);
+const todayG=parts(Date.now(),REF.tz);
+let state={
+  date: qs.get("date")||`${todayG.y}-${pad(todayG.m)}-${pad(todayG.d)}`,
+  view: "ghent",
+  sel: null
+};
+const deviceTz=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
+const VIEWS=[["ghent","Ghent (Belgium)",REF.tz],["device","My device time ("+deviceTz.replace(/_/g," ")+")",deviceTz],
+  ["pk","Lahore (PKT)","Asia/Karachi"],["in","India (IST)","Asia/Kolkata"],["th","Bangkok (ICT)","Asia/Bangkok"],["eg","Egypt","Africa/Cairo"],["br","Rio de Janeiro (BRT)","America/Sao_Paulo"]];
+const viewTz=()=>VIEWS.find(v=>v[0]===state.view)[2];
+const dparts=()=>state.date.split("-").map(Number);
 
-  const container = document.getElementById("clock-container");
-  container.innerHTML = "";
-  const homeOff = getOffset(now, HOME_TZ);
+/* ---------- grid computation ---------- */
+const STEP=30*60000, N=48;
+function gridStart(){const[y,m,d]=dparts();return zonedToUtc(y,m,d,0,0,viewTz());}
+function slotMs(i){return gridStart()+i*STEP}
+function compute(){
+  const g0=gridStart();
+  const people=TEAM.map(P=>{
+    const ext=[];for(let i=-24;i<72;i++)ext.push(isWorking(P,g0+i*STEP));
+    const vis=ext.slice(24,24+N);
+    // runs on the extended range to get true endpoints
+    const runs=[];let i=0;
+    while(i<ext.length){ if(ext[i]){let j=i;while(j<ext.length&&ext[j])j++;
+        if(j>0&&i<24+N&&j>24){runs.push({a:i-24,b:j-24});} i=j;} else i++; }
+    return {P,vis,runs};
+  });
+  const count=Array.from({length:N},(_,k)=>people.reduce((n,x)=>n+(x.vis[k]?1:0),0));
+  return {people,count};
+}
+/* overlap with Ghent core hours (always measured on the Ghent day) */
+function coreOverlapHours(P){
+  const[y,m,d]=dparts();const s=zonedToUtc(y,m,d,0,0,REF.tz);let n=0;
+  for(let k=0;k<N;k++){const mm=k*30;if(mm>=CORE.s&&mm<CORE.e&&isWorking(P,s+k*STEP))n++;}
+  return n/2;
+}
 
-  // Pre-compute which Ghent columns have all zones active
-  const overlapCols = new Set();
-  for (let i = 7; i <= 24; i++) {
-    const allActive = ZONES_CLOCK.every(z => {
-      const isZoneHome = z.tz === HOME_TZ;
-      const zDiffH = Math.round(getOffset(now, z.tz) - homeOff);
-      const lh = isZoneHome ? i % 24 : (i + zDiffH + 24) % 24;
-      return lh >= z.workStart && lh <= z.workEnd;
-    });
-    if (allActive) overlapCols.add(i);
-  }
+/* ---------- rendering ---------- */
+const $=id=>document.getElementById(id);
+function fmtRange(a,b,tz){return hm(slotMs(a),tz)+"–"+hm(slotMs(b),tz);}
+let LO=0,HI=N;
+function pctx(i){return ((i-LO)/(HI-LO)*100)}
+function wpct(n){return (n/(HI-LO)*100)}
+function heatColor(n,max){
+  if(!n)return "#f3f4f8";
+  const t=Math.min(1,n/Math.max(1,max));
+  const a=[223,244,240],b=[15,157,138];
+  const c=a.map((v,k)=>Math.round(v+(b[k]-v)*t));
+  return `rgb(${c})`;
+}
+function textOn(n,max){return (n/Math.max(1,max))>.62?"#fff":"#0a4d44"}
 
-  ZONES_CLOCK.forEach(z => {
-    const timeStr = tzFmt(now, z.tz, { hour: "numeric", minute: "2-digit", hour12: true });
-    const off = offsetLabel(now, z.tz);
-    const diffH = Math.round(getOffset(now, z.tz) - homeOff);
-    const isHome = z.tz === HOME_TZ;
+function renderLive(){
+  const now=Date.now();let html="";
+  const card=(P,ref)=>{
+    const on=ref?null:isWorking(P,now);
+    const tz=P.tz;
+    const st=ref?`<span class="dot on"></span>Reference zone`:on?`<span class="dot on"></span>Working now`:(P.slack?`<span class="dot slack"></span>Off hours · may reply on Slack`:`<span class="dot"></span>Offline`);
+    return `<div class="lc ${ref?"ref":""}"><div class="nm"><span class="cc">${P.cc}</span>${P.name}</div><div class="ct">${P.city} · ${abbr(now,tz)}</div><div class="tm">${hm(now,tz)}</div><div class="st">${st}</div></div>`;
+  };
+  html+=card(REF,true);
+  const order=TEAM.map(P=>({P,on:isWorking(P,now)})).sort((a,b)=>b.on-a.on);
+  for(const o of order)html+=card(o.P,false);
+  $("live").innerHTML=html;
+  const gp=parts(now,REF.tz);
+  $("gClock").textContent=hm(now,REF.tz);
+  $("gDate").textContent=DAYN[gp.wd]+" "+gp.d+"/"+gp.m+" · "+abbr(now,REF.tz);
+}
 
-    const row = document.createElement("div");
-    row.className = "tz-row";
+let CUR=null;
+function renderTimeline(){
+  const vtz=viewTz();CUR=compute();const{people,count}=CUR;
+  const max=Math.max(...count,0);
+  const[y,m,d]=dparts();
+  const dayName=DAYN[new Date(Date.UTC(y,m-1,d)).getUTCDay()];
+  // show only the hours in which at least one teammate works
+  const first=count.findIndex(c=>c>0),last=count.length-1-[...count].reverse().findIndex(c=>c>0);
+  if(first<0){LO=16;HI=36;}else{LO=Math.floor(first/2)*2;HI=Math.ceil((last+1)/2)*2;}
+  $("tl").style.setProperty("--cols",(HI-LO)/2);
+  $("tlSub").textContent=first<0?`${dayName} ${d}/${m}/${y} · nobody is scheduled on this day`:`${dayName} ${d}/${m}/${y} · Ghent time (${abbr(slotMs(24),vtz)}) · only hours with someone working`;
 
-    const info = document.createElement("div");
-    info.className = "tz-info";
-    info.innerHTML = `
-      <div class="tz-city">${z.flag} ${z.city}</div>
-      <div class="tz-country">${z.country}</div>
-      <div class="tz-time">${timeStr}</div>
-      <div class="tz-offset">${off === "home" ? "reference" : off + " from home"}</div>
-    `;
+  // order by first working slot
+  const rows=people.map(x=>({...x,first:x.vis.indexOf(true)})).sort((a,b)=>(a.first<0?99:a.first)-(b.first<0?99:b.first));
 
-    const tiles = document.createElement("div");
-    tiles.className = "tz-tiles";
+  let scale="";const stp=(HI-LO)>26?4:2;for(let k=LO;k<=HI;k+=stp)scale+=`<span style="left:${pctx(k)}%">${hm(slotMs(k),vtz)}</span>`;
+  let html=`<div class="hours"><div></div><div class="scale">${scale}</div></div>`;
 
-  for (let i = 7; i <= 24; i++) {
-      const localH = isHome ? i % 24 : (i + diffH + 24) % 24;
-      const ampm = localH < 12 ? "am" : "pm";
-      const display = localH === 0 ? "12" : localH > 12 ? localH - 12 : localH;
-      const isWork = localH >= z.workStart && localH <= z.workEnd;
-      const isOverlap = overlapCols.has(i);
+  // Ghent core band positions (in the view grid)
+  const coreBands=[];
+  {const[yy,mm,dd]=dparts();const cs=zonedToUtc(yy,mm,dd,8,0,REF.tz),ce=zonedToUtc(yy,mm,dd,17,0,REF.tz),g0=gridStart();
+   const a=(cs-g0)/STEP,b=(ce-g0)/STEP;
+   for(const sh of[-N,0,N]){const A=Math.max(LO,a+sh),B=Math.min(HI,b+sh);if(B>A)coreBands.push([A,B]);}}
+  const coreHTML=coreBands.map(([a,b])=>`<div class="core" style="left:${pctx(a)}%;width:${wpct(b-a)}%"></div>`).join("");
 
-      const tile = document.createElement("div");
-      tile.className = "hour-tile" + (isOverlap ? " work overlap" : isWork ? " work" : "") + (i === selectedOffset ? " selected" : "");
-      tile.dataset.offset = i;
-      tile.innerHTML = `<span class="h-num">${display}</span><span class="h-ampm">${ampm}</span>`;
-      tile.addEventListener("click", () => selectHour(i));
-      tiles.appendChild(tile);
+  const nowIdx=(Date.now()-gridStart())/STEP;
+  const nowLine=lbl=>(nowIdx>=LO&&nowIdx<=HI)?`<div class="nowline${lbl?" lbl":""}" style="left:${pctx(nowIdx)}%"></div>`:"";
+  const nowHTML=nowLine(false);
+
+  // reference row (Ghent core hours as the reference "bar")
+  let refBars="";
+  for(const[a,b] of coreBands)refBars+=`<div class="bar" style="left:${pctx(a)}%;width:${wpct(b-a)}%" title="Ghent core hours 08:00–17:00">Core hours 08:00–17:00 Ghent</div>`;
+  html+=`<div class="row refrow"><div class="who"><b><span class="cc">${REF.cc}</span> ${REF.name} · reference</b><small>${abbr(slotMs(24),REF.tz)} · ${utcLabel(slotMs(24),REF.tz)}</small></div><div class="track">${refBars}${nowLine(true)}</div></div>`;
+
+  for(const r of rows){
+    const P=r.P;let bars="";let ltxt=[],gtxt=[];
+    for(const run of r.runs){
+      const a=Math.max(LO,run.a),b=Math.min(HI,run.b);if(b<=a)continue;
+      const loc=fmtRange(run.a,run.b,P.tz),gh=fmtRange(run.a,run.b,REF.tz);
+      ltxt.push(loc);gtxt.push(gh);
+      const label=state.view==="ghent"?loc+" "+abbr(slotMs(run.a),P.tz):gh+" Ghent";
+      bars+=`<div class="bar" style="left:${pctx(a)}%;width:${wpct(b-a)}%" title="${P.name}\n${loc} ${abbr(slotMs(run.a),P.tz)} (local)\n${gh} ${abbr(slotMs(run.a),REF.tz)} (Ghent)">${label}</div>`;
     }
-
-    row.appendChild(info);
-    row.appendChild(tiles);
-    container.appendChild(row);
-  });
-}
-
-// ── TEAM SCHEDULE ────────────────────────────────────────────────────────
-function renderTeam() {
-  const now = new Date();
-  const homeOff = getOffset(now, HOME_TZ);
-  const grid = document.getElementById("team-grid");
-  grid.innerHTML = "";
-
-  TEAM.forEach(m => {
-    const diffH = Math.round(getOffset(now, m.tz) - homeOff);
-
-    const card = document.createElement("div");
-    card.className = "member-card";
-
-    // Unique schedule rows
-    const scheduleHTML = m.schedule.map(s => {
-      const daysStr = s.days.length >= 5 ? "Mon – Fri" : s.days.join(" / ");
-      // Convert local hours to Ghent time
-      const ghentStart = (s.start - diffH + 24) % 24;
-      const ghentEnd = (s.end - diffH + 24) % 24;
-      const fmt = h => { const h2 = h % 24; const ampm = h2 < 12 ? "am" : "pm"; const d = h2 === 0 ? 12 : h2 > 12 ? h2 - 12 : h2; return `${d}${ampm}`; };
-      return `
-        <div class="schedule-day-row">
-          <span class="day-tag">${daysStr}</span>
-          <span class="hours-pill avail">${s.label}</span>
-          <span class="hours-pill-local">→ Ghent: ${fmt(ghentStart)}–${fmt(ghentEnd)}</span>
-        </div>`;
-    }).join("");
-
-    card.innerHTML = `
-      <div class="member-header">
-        <div class="member-identity">
-          <div class="member-avatar" style="background:${m.color}">${m.initials}</div>
-          <div>
-            <div class="member-name">${m.flag} ${m.name}</div>
-            <div class="member-tz">${m.location}</div>
-          </div>
-        </div>
-        <div class="member-schedule-summary">${scheduleHTML}</div>
-      </div>
-    `;
-
-    grid.appendChild(card);
-  });
-}
-
-// ── OVERLAP BARS ─────────────────────────────────────────────────────────
-function renderOverlap() {
-  const now = new Date();
-  const homeOff = getOffset(now, HOME_TZ);
-
-  // Ticks: hours 6-22 Ghent time
-  const tickEl = document.getElementById("ghent-ticks");
-  const TICK_START = 6, TICK_END = 22, TICK_RANGE = TICK_END - TICK_START;
-  let tickHTML = "";
-  for (let h = TICK_START; h <= TICK_END; h += 2) {
-    const ampm = h < 12 ? "am" : "pm";
-    const d = h === 0 ? 12 : h > 12 ? h - 12 : h;
-    tickHTML += `<span class="hour-tick">${d}${ampm}</span>`;
+    const ov=coreOverlapHours(P);
+    const wk=ltxt.length?`<span class="lh">${ltxt.join(", ")} ${abbr(slotMs(24),P.tz)}</span>`:`<span class="lh">Not scheduled</span>`;
+    html+=`<div class="row"><div class="who"><b><span class="cc">${P.cc}</span> ${P.name}</b><small>${P.city} · ${wk}</small><small>${ov}h overlap with Ghent core${P.slack?`<br><span class="slackmark">Slack evenings/nights</span>`:""}</small></div><div class="track">${coreHTML}${bars}${nowHTML}</div></div>`;
   }
-  tickEl.innerHTML = tickHTML;
-  tickEl.style.flex = "1";
-  tickEl.style.display = "flex";
-
-  const container = document.getElementById("overlap-rows");
-  container.innerHTML = "";
-
-  // Ghent work band: 8-17
-  const GHENT_WORK_START = 8, GHENT_WORK_END = 17;
-
-  TEAM.forEach(m => {
-    const diffH = Math.round(getOffset(now, m.tz) - homeOff);
-
-    const row = document.createElement("div");
-    row.className = "overlap-row";
-
-    const nameEl = document.createElement("div");
-    nameEl.className = "overlap-name";
-    nameEl.textContent = m.name;
-
-    const track = document.createElement("div");
-    track.className = "overlap-track";
-
-    // Draw each schedule block as Ghent-local time
-    m.schedule.forEach(s => {
-      const ghentStart = (s.start - diffH + 24) % 24;
-      const ghentEnd = (s.end - diffH + 48) % 48; // handle overnight
-      const gEnd = ghentEnd < ghentStart ? ghentStart + (s.end - s.start) : ghentEnd;
-
-      // Clamp to visible window
-      const visStart = Math.max(ghentStart, TICK_START);
-      const visEnd = Math.min(gEnd, TICK_END);
-      if (visEnd <= visStart) return;
-
-      // Overlap with Ghent work hours
-      const overlapStart = Math.max(ghentStart, GHENT_WORK_START);
-      const overlapEnd = Math.min(gEnd, GHENT_WORK_END);
-      const hasOverlap = overlapEnd > overlapStart;
-
-      const leftPct = ((visStart - TICK_START) / TICK_RANGE) * 100;
-      const widthPct = ((visEnd - visStart) / TICK_RANGE) * 100;
-
-      const seg = document.createElement("div");
-      seg.className = "overlap-segment";
-      seg.style.left = leftPct + "%";
-      seg.style.width = widthPct + "%";
-      seg.style.background = hasOverlap ? m.color : "#cbd5e1";
-      seg.style.opacity = hasOverlap ? "0.85" : "0.35";
-
-      const hrs = s.end - s.start;
-      seg.title = `${m.name}: ${s.label} (${hrs}h)`;
-
-      track.appendChild(seg);
-    });
-
-    // Ghent work band indicator
-    const bandLeft = ((GHENT_WORK_START - TICK_START) / TICK_RANGE) * 100;
-    const bandWidth = ((GHENT_WORK_END - GHENT_WORK_START) / TICK_RANGE) * 100;
-    const band = document.createElement("div");
-    band.style.cssText = `position:absolute;top:0;left:${bandLeft}%;width:${bandWidth}%;height:100%;background:rgba(37,99,235,0.06);border-left:1px dashed rgba(37,99,235,0.2);border-right:1px dashed rgba(37,99,235,0.2);pointer-events:none;`;
-    track.appendChild(band);
-
-    row.appendChild(nameEl);
-    row.appendChild(track);
-    container.appendChild(row);
-  });
+  // heat row
+  let cells="";
+  for(let i=LO;i<HI;i++){
+    cells+=`<div data-i="${i}" class="${state.sel===i?"sel":""}" style="background:${heatColor(count[i],max)};color:${textOn(count[i],max)}" title="${hm(slotMs(i),vtz)} · ${count[i]} online">${(i%2===0&&count[i])?count[i]:""}</div>`;
+  }
+  html+=`<div class="row"><div class="who"><b>Online together</b><small>People working in each block (click for details)</small></div><div class="track" style="background:none;height:auto"><div class="heat" style="grid-template-columns:repeat(${HI-LO},1fr)">${cells}</div></div></div>`;
+  $("tl").innerHTML=html;
+  $("tl").querySelectorAll(".heat div").forEach(el=>el.onclick=()=>{state.sel=+el.dataset.i;renderTimeline();renderDetail();});
 }
 
-// ── INIT ─────────────────────────────────────────────────────────────────
-renderClock();
-renderTeam();
-renderOverlap();
-setInterval(() => {
-  renderClock();
-  renderTeam();
-  renderOverlap();
-}, 60000);
+function renderDetail(){
+  const{people,count}=CUR;const vtz=viewTz();
+  if(state.sel==null){const mx=Math.max(...count);state.sel=mx>0?count.indexOf(mx):0;renderTimeline();}
+  const i=state.sel,ms=slotMs(i);
+  const inn=people.filter(x=>x.vis[i]),out=people.filter(x=>!x.vis[i]);
+  const chip=(x,c)=>`<span class="chip ${c}">${x.P.name}<small>${hm(ms,x.P.tz)} ${abbr(ms,x.P.tz)}</small></span>`;
+  const ghentPart=state.view==="ghent"?"":` · Ghent ${hm(ms,REF.tz)}–${hm(ms+STEP,REF.tz)}`;
+  $("detail").innerHTML=`<h3>${hm(ms,vtz)}–${hm(ms+STEP,vtz)} ${abbr(ms,vtz)}${ghentPart} · <span style="color:var(--teal-d)">${inn.length} of ${people.length} online</span></h3>
+  <div class="chips">${inn.map(x=>chip(x,"in")).join("")||'<span class="empty">Nobody is scheduled in this block.</span>'}</div>
+  ${out.length?`<div class="chips" style="margin-top:8px">${out.map(x=>chip(x,"out")).join("")}</div>`:""}
+  <div class="note" style="margin-top:8px">Times on each chip are that person's local time in this block.</div>`;
+}
+
+function render(){
+  renderTimeline();renderDetail();renderLive();
+}
+
+/* ---------- events ---------- */
+render();
+setInterval(renderLive,15000);
 </script>
 </body>
 </html>
